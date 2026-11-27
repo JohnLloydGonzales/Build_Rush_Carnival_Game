@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build Rush | Booth Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-inner"><strong class="brand">BUILD<span class="brand-yellow">RUSH</span></strong><span>BOOTH ADMIN</span></div></header>
+  <main class="wrap admin-main">
+    <p id="admin-message" class="notice" role="status" hidden></p>
+    <section id="sign-in" class="screen">
+      <h2 id="auth-title">BOOTH SIGN-IN</h2>
+      <p id="account-help" hidden></p>
+      <form id="login">
+        <label class="student-field">Username <input id="admin-username" autocomplete="username" autocapitalize="none" maxlength="32" required></label>
+        <label class="student-field">Password <input id="admin-password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <button class="button primary" id="auth-submit" type="submit" disabled>Sign in</button>
+      </form>
+    </section>
+    <div id="dashboard" hidden>
+      <section class="screen admin-turn">
+        <div class="drive-heading">
+          <div><h2>ACTIVE TURN</h2><p id="active-player"></p><p id="active-state"></p></div>
+          <div class="timer"><span>TIME LEFT</span><strong id="admin-timer" role="timer">--</strong></div>
+        </div>
+        <button type="button" id="release" class="button secondary" hidden>Return to queue</button>
+        <p id="scorer-status" role="status">AI scorer status unavailable.</p>
+        <details id="round-time-settings" hidden>
+          <summary>Round timers</summary>
+          <form id="round-time-form">
+            <p>Set the duration in seconds for future rounds. Settings reset when the truck restarts.</p>
+            <div class="round-time-fields">
+              <label>Practice <input name="practice" type="number" min="1" max="3600" required></label>
+              <label>Classic <input name="classic" type="number" min="1" max="3600" required></label>
+              <label>Challenge <input name="challenge" type="number" min="1" max="3600" required></label>
+            </div>
+            <button class="button secondary" type="submit">Save timers</button>
+            <p id="round-time-message" role="status"></p>
+          </form>
+        </details>
+        <div id="ai-review" hidden>
+          <h3>Finish-zone photo</h3>
+          <p id="photo-status">Waiting for the player's finish-zone photo.</p>
+          <img id="admin-photo" class="evidence-photo" alt="Player's submitted finish-zone photo" hidden>
+        </div>
+      </section>
+      <section class="screen admin-result" aria-labelledby="latest-result-title">
+        <h2 id="latest-result-title">LATEST RESULT</h2>
+        <div id="latest-result" class="booth-row" aria-live="polite">No scored rounds yet.</div>
+      </section>
+      <section class="screen admin-queue">
+        <h2>REGISTRATIONS</h2>
+        <label class="student-field" for="queue-search">Find a player <input id="queue-search" type="search" placeholder="Name or Student Number" autocomplete="off"></label>
+        <p id="queue-summary" role="status"></p>
+        <div class="actions"><button class="button primary" id="call-next" type="button" disabled>Call next player</button><span id="selected-player"></span></div>
+        <div class="actions admin-tools"><button class="button secondary" id="refresh">Refresh list</button><button class="button secondary" id="sort-scores" type="button" aria-pressed="false">Sort by Classic score</button><button class="button secondary" id="export">Download scores</button><button class="button secondary" id="sign-out">Sign out</button></div>
+        <div id="registrations" class="booth-list" role="region" aria-label="Player registrations" tabindex="0"></div>
+      </section>
+      <details class="screen admin-retention">
+        <summary>Player data retention</summary>
+        <p>Delete identifiable records and any exported copies within 30 days after prizes are distributed, or after the exhibit if there are no prizes. Delete an individual record above when handling a valid privacy request.</p>
+        <p>The button below clears all player data from this device. Delete downloaded copies and backups separately.</p>
+        <button class="button secondary" id="delete-all-player-data" type="button" disabled>Delete all player data</button>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

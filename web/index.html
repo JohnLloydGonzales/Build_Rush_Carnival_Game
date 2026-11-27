@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#210100">
+  <title>Build Rush | Truck Control</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="Build Rush home"><span class="brand-icon" aria-hidden="true">▨</span><span>BUILD<span class="brand-yellow">RUSH</span></span></a>
+      <span id="connection" class="connection" role="status"><span aria-hidden="true"></span><span id="connectionLabel">Checking connection</span></span>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <section id="lobby" aria-labelledby="lobby-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="bar"></span> THE CONSTRUCTION ARCADE</span>
+          <h1 id="lobby-title">BUILD<span> RUSH</span></h1>
+          <p>Take the wheel. Push blocks through the maze and into the collection zone before time runs out.</p>
+          <a class="button primary" id="register-link" href="#modes">Register to play</a>
+        </div>
+        <figure class="hero-image">
+          <img src="/car.jpg" alt="The Build Rush truck with its ESP32 board, motors, batteries, and front pusher" width="900" height="1200">
+          <figcaption><span>THE BUILD RUSH TRUCK</span><span>ESP32</span></figcaption>
+        </figure>
+      </div>
+
+      <section id="modes" class="mode-section" aria-labelledby="modes-title">
+        <div class="section-heading">
+          <h2 id="modes-title">REGISTER TO PLAY</h2>
+          <span>1 PLAYER <span aria-hidden="true">/</span> 3 MODES</span>
+        </div>
+        <div class="booth-rules">
+          <h3>Game rules</h3>
+          <p><strong>Control the truck</strong> Hold Forward, Reverse, Left or Right to drive. Release or tap Stop to park.</p>
+          <p id="classic-rules"><strong>Classic</strong> The default time limit is 1 minute. Deliver blocks to earn points.</p>
+          <p id="challenge-rules"><strong>Challenge</strong> The default time limit is 1 minute. Deliver the exact combination to earn the Challenge prize. The assigned target appears before you start.</p>
+          <p id="challenge-examples"></p>
+        </div>
+        <section id="privacy-notice" class="booth-rules" aria-labelledby="privacy-title">
+          <h3 id="privacy-title" tabindex="-1">Data Privacy Notice</h3>
+          <p>BuildRush booth organizers collect your full name and student number to identify you, record your game results, manage rankings, and award prizes. We keep your registration, consent timestamp, and results together on the truck. Rankings are visible to signed-in booth administrators.</p>
+          <p>Only authorized booth administrators can view identifiable records and download score exports. Keep in mind that the site runs over the truck's local Wi-Fi using HTTP. Organizers keep exports on booth devices and delete identifiable records and copies within 30 days after prizes are distributed, or after the exhibit if there are no prizes.</p>
+          <p>After a scored round, you can take or select one finish-zone photo for automated block scoring. A booth administrator can view the pending photo. BuildRush removes the submitted photo after scoring, a retake request, turn release, or 10 minutes, whichever comes first.</p>
+          <p>Under the Philippine Data Privacy Act of 2012 (Republic Act No. 10173), you can ask to access or correct your data, object or withdraw consent, request deletion or blocking where applicable, request portability where applicable, and seek redress. Ask the BuildRush lead organizer at the registration desk to submit a request, or contact the <a class="privacy-link" href="https://privacy.gov.ph/data-subject-rights/">National Privacy Commission</a> to learn about your rights or file a complaint.</p>
+          <div class="actions">
+            <button id="privacy-agree" class="button primary" type="button">I Agree</button>
+            <button id="privacy-disagree" class="button secondary" type="button">I Disagree</button>
+          </div>
+        </section>
+        <section id="privacy-declined" class="booth-rules" aria-labelledby="privacy-declined-title" hidden>
+          <h3 id="privacy-declined-title" tabindex="-1">Consent declined</h3>
+          <p>BuildRush will collect no new personal information from you.</p>
+          <a class="button secondary" id="privacy-home" href="/">Return to homepage</a>
+        </section>
+        <form id="registration" hidden>
+          <label class="student-field">Full Name <input id="student-name" maxlength="48" autocomplete="off" required></label>
+          <label class="student-field">Student Number <input id="student-number" inputmode="numeric" maxlength="24" pattern="[0-9]+" title="Digits only" placeholder="e.g. 202400123" autocomplete="off" required></label>
+          <button id="register-button" type="submit" class="button primary" disabled>Join the queue</button>
+        </form>
+        <p id="queue-status" class="notice" role="status" hidden></p>
+        <form id="entry" hidden>
+          <h3>Choose your game mode</h3>
+          <div class="mode-grid">
+            <button type="submit" value="practice" class="mode-tile" disabled>
+              <span class="mode-icon" aria-hidden="true">⌖</span><span class="mode-tag">20 SECONDS</span>
+              <strong>Practice</strong><span class="mode-description">Get comfortable steering the truck through the maze.</span>
+            </button>
+            <button type="submit" value="classic" class="mode-tile classic" disabled>
+              <span class="mode-icon" aria-hidden="true">▦</span><span class="mode-tag">1 MINUTE</span>
+              <strong>Classic</strong><span class="mode-description">Deliver blocks and earn points toward a prize class.</span>
+            </button>
+            <button type="submit" value="challenge" class="mode-tile" disabled>
+              <span class="mode-icon" aria-hidden="true">◇</span><span class="mode-tag">1 MINUTE</span>
+              <strong>Challenge</strong><span class="mode-description">Study a target and deliver the exact combination.</span>
+            </button>
+          </div>
+        </form>
+        <p id="lobby-message" class="notice" role="status" hidden></p>
+        <button id="retry-link" class="button secondary" type="button" hidden>Retry connection</button>
+      </section>
+    </section>
+
+    <section id="planning" class="screen" aria-labelledby="planning-title" hidden>
+      <span class="eyebrow" id="plan-mode" hidden><span class="bar"></span> CHALLENGE</span>
+      <h2 id="planning-title" tabindex="-1">PLAN YOUR ROUTE</h2>
+      <p id="plan-duration">Tap Start when ready.</p>
+      <div class="block-grid" id="plan-target"></div>
+      <p id="classic-scoring" class="rule-summary" hidden></p>
+      <p id="challenge-scoring" class="rule-summary" hidden>Deliver exactly this combination to win the Challenge prize.</p>
+      <div class="start-countdown" id="start-countdown" role="status" aria-live="polite" hidden></div>
+      <div class="actions" id="start-actions"><button class="button primary" id="start-challenge">Start</button><button class="button secondary" data-home>Back to modes</button></div>
+      <p id="plan-message" class="notice" role="status" hidden></p>
+    </section>
+
+    <section id="driving" class="screen drive-screen" aria-labelledby="driving-title" hidden>
+      <div class="drive-heading">
+        <div><span class="eyebrow"><span class="bar"></span> TRUCK CONTROL</span><h2 id="driving-title" tabindex="-1"></h2></div>
+        <div class="timer"><span id="timer-label">TIME LEFT</span><strong id="timer" role="timer">1:00</strong></div>
+      </div>
+      <div id="drive-target" class="block-grid" hidden></div>
+      <div class="drive-console" aria-label="Truck direction controls">
+        <p>Press and hold to drive. Release to stop.</p>
+        <div class="dpad">
+          <button class="direction forward" data-direction="forward" aria-label="Forward" type="button"><span aria-hidden="true">▲</span><small>FWD</small></button>
+          <button class="direction left" data-direction="left" aria-label="Turn left" type="button"><span aria-hidden="true">◀</span><small>LEFT</small></button>
+          <button class="direction stop" type="button" id="stop">STOP</button>
+          <button class="direction right" data-direction="right" aria-label="Turn right" type="button"><span aria-hidden="true">▶</span><small>RIGHT</small></button>
+          <button class="direction reverse" data-direction="reverse" aria-label="Reverse" type="button"><span aria-hidden="true">▼</span><small>REV</small></button>
+        </div>
+        <p id="movement" class="movement">Truck stopped</p>
+        <p class="keyboard-hint">Keyboard <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></p>
+      </div>
+      <div class="actions"><button class="button primary" id="finish">Evaluate blocks</button></div>
+      <p id="drive-message" class="notice" role="status" hidden></p>
+    </section>
+
+    <section id="practice-done" class="screen" aria-labelledby="practice-done-title" hidden>
+      <h2 id="practice-done-title" tabindex="-1">PRACTICE COMPLETE</h2>
+      <p>Tap Done to choose Classic or Challenge.</p>
+      <div class="actions"><button class="button primary" id="finish-practice" type="button">Done</button></div>
+    </section>
+
+    <section id="result" class="screen result-screen" aria-labelledby="result-title" hidden>
+      <span class="eyebrow"><span class="bar"></span> ROUND RESULT</span>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-detail"></p>
+      <button class="button primary" id="show-photo-guide" type="button" hidden>Evaluate</button>
+      <button class="button secondary" id="check-photo-status" type="button" hidden>Check scoring status</button>
+      <dialog id="photo-step" aria-labelledby="photo-title" hidden>
+        <div class="photo-content">
+          <header class="camera-bar">
+            <button class="camera-tool" id="close-photo-guide" type="button" aria-label="Close camera">Close</button>
+            <h3 id="photo-title" tabindex="-1">Finish photo</h3>
+            <button class="camera-tool" id="camera-light" type="button" aria-pressed="false" hidden>Flash</button>
+          </header>
+          <div class="camera-stage">
+            <div id="camera-view" class="camera-view" hidden>
+              <video id="camera-preview" autoplay muted playsinline aria-label="Live camera preview"></video>
+            </div>
+            <img id="photo-preview" alt="Your finish zone photo" hidden>
+            <p id="photo-instructions">Photograph the entire finish zone from above. Keep all blocks visible in one layer.</p>
+          </div>
+          <input id="finish-photo" class="camera-input" type="file" accept="image/*" capture="environment" tabindex="-1">
+          <input id="saved-photo" class="camera-input" type="file" accept="image/*" tabindex="-1">
+          <div class="camera-controls">
+            <button class="camera-tool" id="choose-photo" type="button" aria-describedby="photo-permission">Gallery</button>
+            <button class="camera-shutter" id="open-camera" type="button" aria-label="Open rear camera" aria-describedby="photo-permission"></button>
+            <button class="camera-shutter" id="take-photo" type="button" aria-label="Take photo" disabled hidden></button>
+            <button class="camera-tool" id="flip-camera" type="button" hidden>Flip</button>
+          </div>
+          <section id="photo-access" class="photo-access" aria-labelledby="photo-access-title" hidden>
+            <h4 id="photo-access-title" tabindex="-1"></h4>
+            <p id="photo-access-detail"></p>
+            <div class="photo-options">
+              <button class="button primary" id="allow-photo-access" type="button"></button>
+              <button class="camera-tool" id="cancel-photo-access" type="button">Cancel</button>
+            </div>
+          </section>
+          <div class="camera-footer">
+            <div class="photo-options" id="photo-review" hidden>
+              <button class="camera-tool" id="retake-photo" type="button">Retake</button>
+              <button class="camera-tool" id="remove-photo" type="button">Remove</button>
+              <button class="button primary" id="submit-photo" type="button">Submit for scoring</button>
+            </div>
+            <p id="photo-permission">BuildRush sends only the photo you review and submit for scoring.</p>
+            <p id="camera-help" hidden>If the camera does not open, use Gallery or continue in your regular browser.</p>
+            <button class="camera-tool" id="photo-browser" type="button">Continue in browser</button>
+            <div id="photo-link-panel" hidden>
+              <label for="photo-link">Round photo link</label>
+              <input id="photo-link" type="text" readonly autocomplete="off">
+              <button class="button secondary" id="copy-photo-link" type="button">Copy link</button>
+              <p>Paste this link into your regular browser. Stay connected to BuildRush-Car.</p>
+            </div>
+            <p id="photo-message" role="status" hidden></p>
+          </div>
+        </div>
+      </dialog>
+      <p id="result-message" class="notice" role="status" hidden></p>
+      <div class="block-grid" id="result-blocks" hidden></div>
+      <div class="actions">
+        <button class="button primary" id="rejoin-queue" type="button" hidden>Return to queue</button>
+        <button class="button secondary" id="next-player" type="button" hidden>New registration</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer"><strong>BUILD<span>RUSH</span></strong></footer>
+</body>
+</html>
